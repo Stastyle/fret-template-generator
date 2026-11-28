@@ -68,7 +68,7 @@ Verified against the file: fret 1 centre at 91.21 (d = 36.21), fret 24 centre at
   original 600.)*
 - Notches that touch or overlap are simply merged into the outline. No error, no block.
 - **Scale label**: recessed 1 mm, centred on the body, shows what the user typed in the
-  unit they chose, e.g. `25.4"` or `648 mm`. Digit height 20 mm measured on the glyphs,
+  unit they chose followed by the fret count (see Label text below). Digit height 20 mm measured on the glyphs,
   as in the reference (its digits span 20.0 mm in Y).
 - **Fret numbers** (owner decision): recessed 1 mm, for frets 1, 3, 5, 7, 9, 12, 15, 17,
   19, 21, 24 that exist within the chosen fret count. Each is centred in X on its notch

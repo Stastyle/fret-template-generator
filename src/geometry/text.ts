@@ -26,13 +26,14 @@ function glyphCommands(font: Font, text: string, size: number): PathCommand[] {
 
 /**
  * Outlines of `text` as closed polygons in millimetres, Y up.
- * The font size is chosen so the digit "0" is exactly `digitHeightMm` tall.
+ * The font size is chosen so flat-topped digits (1, 4, 5, 7) are exactly
+ * `digitHeightMm` tall; round digits overshoot slightly, as in any typeface.
  * Contours are returned as-is; fill them with the even-odd rule so the
  * counters of 0, 4, 6, 8, 9 stay open whatever the font's winding.
  */
 export function textPolygons(font: Font, text: string, digitHeightMm: number, anchor: Anchor): Polygon[] {
-  const zero = font.charToGlyph('0').getMetrics();
-  const size = (digitHeightMm * font.unitsPerEm) / (zero.yMax - zero.yMin);
+  const flat = font.charToGlyph('7').getMetrics();
+  const size = (digitHeightMm * font.unitsPerEm) / (flat.yMax - flat.yMin);
 
   const polygons: Polygon[] = [];
   let current: Polygon = [];

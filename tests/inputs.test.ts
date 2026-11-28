@@ -32,7 +32,7 @@ describe('parseInputs', () => {
   it('rejects out-of-range scale', () => {
     expect(parseInputs('299.9', 'mm', '24')).toEqual({
       ok: false,
-      message: 'Scale length must be between 300 and 1000 mm (11.81 to 39.37 in)',
+      message: 'Scale length must be between 300 and 1000 mm (11.82 to 39.37 in)',
     });
     expect(parseInputs('40', 'in', '24').ok).toBe(false);
   });
@@ -44,10 +44,19 @@ describe('parseInputs', () => {
   });
 });
 
+describe('unit toggle round trip', () => {
+  it.each(['300', '650', '1000'])('keeps %s mm valid and within 0.005 mm after switching to inches', (mm) => {
+    const r = parseInputs(convertScaleText(mm, 'mm', 'in'), 'in', '24');
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(Math.abs(r.params.scaleMm - Number(mm))).toBeLessThan(0.005);
+  });
+});
+
 describe('convertScaleText', () => {
   it('converts both ways', () => {
     expect(convertScaleText('25.5', 'in', 'mm')).toBe('647.7');
-    expect(convertScaleText('648', 'mm', 'in')).toBe('25.512');
+    expect(convertScaleText('648', 'mm', 'in')).toBe('25.5118');
+    expect(convertScaleText('650', 'mm', 'in')).toBe('25.5906');
     expect(convertScaleText('abc', 'in', 'mm')).toBe('abc');
     expect(convertScaleText('25.5', 'in', 'in')).toBe('25.5');
   });

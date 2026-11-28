@@ -18,9 +18,11 @@ export const SCALE_MAX_MM = 1000;
 export const FRETS_MIN = 12;
 export const FRETS_MAX = 36;
 const MM_PER_INCH = 25.4;
+/** Slack on the range limits so a value rounded by the unit toggle stays valid. */
+const RANGE_SLACK_MM = 0.005;
 
 const SCALE_NOT_A_NUMBER = 'Enter a scale length, for example 25.5';
-const SCALE_OUT_OF_RANGE = 'Scale length must be between 300 and 1000 mm (11.81 to 39.37 in)';
+const SCALE_OUT_OF_RANGE = 'Scale length must be between 300 and 1000 mm (11.82 to 39.37 in)';
 const FRETS_INVALID = 'Fret count must be a whole number from 12 to 36';
 
 /** Reads a positive decimal number; a single comma counts as the decimal point. */
@@ -41,7 +43,7 @@ export function parseInputs(scaleText: string, unit: Unit, fretsText: string): P
   if (value === null) return { ok: false, message: SCALE_NOT_A_NUMBER };
 
   const scaleMm = clean(unit === 'in' ? value * MM_PER_INCH : value);
-  if (scaleMm < SCALE_MIN_MM || scaleMm > SCALE_MAX_MM) {
+  if (scaleMm < SCALE_MIN_MM - RANGE_SLACK_MM || scaleMm > SCALE_MAX_MM + RANGE_SLACK_MM) {
     return { ok: false, message: SCALE_OUT_OF_RANGE };
   }
 
@@ -59,11 +61,14 @@ export function parseInputs(scaleText: string, unit: Unit, fretsText: string): P
   };
 }
 
-/** Rewrites the scale field when the unit toggle changes. */
+/**
+ * Rewrites the scale field when the unit toggle changes. Inches keep four
+ * decimals so the round trip stays within about a micrometre.
+ */
 export function convertScaleText(scaleText: string, from: Unit, to: Unit): string {
   if (from === to) return scaleText;
   const value = parseNumber(scaleText);
   if (value === null) return scaleText;
   const converted = to === 'mm' ? value * MM_PER_INCH : value / MM_PER_INCH;
-  return String(Number(converted.toFixed(to === 'mm' ? 2 : 3)));
+  return String(Number(converted.toFixed(to === 'mm' ? 2 : 4)));
 }

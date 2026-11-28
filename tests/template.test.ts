@@ -12,6 +12,20 @@ beforeAll(async () => {
 
 const ref = { scaleMm: 645.16, frets: 24, label: '25.4" - 24 Frets' };
 
+/** True when every undirected edge is shared by exactly two triangles. */
+function isWatertight(indices: Uint32Array): boolean {
+  const count = new Map<string, number>();
+  for (let i = 0; i < indices.length; i += 3) {
+    for (let k = 0; k < 3; k++) {
+      const a = indices[i + k];
+      const b = indices[i + ((k + 1) % 3)];
+      const key = a < b ? `${a}_${b}` : `${b}_${a}`;
+      count.set(key, (count.get(key) ?? 0) + 1);
+    }
+  }
+  return [...count.values()].every((v) => v === 2);
+}
+
 function extent(polys: [number, number][][]) {
   const pts = polys.flat();
   const xs = pts.map((p) => p[0]);
@@ -64,11 +78,13 @@ describe('buildTemplate', () => {
     const r = buildTemplate(wasm, font, { scaleMm, frets, label: `${scaleMm} mm` });
     expect(r.volumeMm3).toBeGreaterThan(0);
     expect(r.mesh.indices.length).toBeGreaterThan(0);
+    expect(isWatertight(r.mesh.indices)).toBe(true);
   });
   it('sets the label 20 mm tall and centred when there is room', () => {
     const e = extent(labelPolygons(font, '25.4" - 24 Frets', 593.87));
     // Digits are 20 mm; the quote mark and the "F" rise slightly above them.
-    expect(Math.abs(e.maxY - e.minY - 20)).toBeLessThan(1);
+    expect(e.maxY - e.minY).toBeGreaterThanOrEqual(20);
+    expect(e.maxY - e.minY).toBeLessThan(21.5);
     expect((e.minX + e.maxX) / 2).toBeCloseTo(593.87 / 2, 6);
     expect((e.minY + e.maxY) / 2).toBeCloseTo(40, 6);
   });
@@ -81,17 +97,6 @@ describe('buildTemplate', () => {
     expect((e.minY + e.maxY) / 2).toBeCloseTo(40, 6);
   });
   it('is watertight', () => {
-    // Every undirected edge is shared by exactly two triangles.
-    const { indices } = buildTemplate(wasm, font, ref).mesh;
-    const count = new Map<string, number>();
-    for (let i = 0; i < indices.length; i += 3) {
-      for (let k = 0; k < 3; k++) {
-        const a = indices[i + k];
-        const b = indices[i + ((k + 1) % 3)];
-        const key = a < b ? `${a}_${b}` : `${b}_${a}`;
-        count.set(key, (count.get(key) ?? 0) + 1);
-      }
-    }
-    expect([...count.values()].every((v) => v === 2)).toBe(true);
+    expect(isWatertight(buildTemplate(wasm, font, ref).mesh.indices)).toBe(true);
   });
 });
