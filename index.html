@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fret Slotting Template Generator</title>
+    <meta
+      name="description"
+      content="Generate a 3D-printable fret slotting template for any guitar scale length. Free STL download for the Stastyle fret slotting miter box."
+    />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <h1>Fret Slotting Template Generator</h1>
+        <p class="tagline">A printable template for any scale length, for the fret slotting miter box.</p>
+      </div>
+      <nav>
+        <a href="https://makerworld.com/en/models/3620916-guitar-fret-slotting-miter-box-fretboard-jig" target="_blank" rel="noopener">Miter box on MakerWorld</a>
+        <a href="https://zackytech.com" target="_blank" rel="noopener">zackytech.com</a>
+      </nav>
+    </header>
+
+    <main>
+      <form class="panel" id="form" novalidate>
+        <div class="field">
+          <label for="scale">Scale length</label>
+          <div class="row">
+            <input id="scale" type="text" inputmode="decimal" autocomplete="off" value="25.5" aria-describedby="message" />
+            <div class="segmented" role="radiogroup" aria-label="Unit">
+              <label><input type="radio" name="unit" value="in" checked /><span>in</span></label>
+              <label><input type="radio" name="unit" value="mm" /><span>mm</span></label>
+            </div>
+          </div>
+          <div class="picks" id="picks" aria-label="Common scale lengths">
+            <button type="button" data-scale="24.75">24.75"</button>
+            <button type="button" data-scale="25">25"</button>
+            <button type="button" data-scale="25.4">25.4"</button>
+            <button type="button" data-scale="25.5">25.5"</button>
+            <button type="button" data-scale="27">27"</button>
+            <button type="button" data-scale="30">30"</button>
+            <button type="button" data-scale="34">34"</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="frets">Frets</label>
+          <input id="frets" type="number" inputmode="numeric" min="12" max="36" step="1" value="24" aria-describedby="message" />
+        </div>
+
+        <p class="length" id="length">Length: —</p>
+        <p class="message" id="message" role="alert" hidden></p>
+
+        <button class="download" id="download" type="button" disabled>Download STL</button>
+      </form>
+
+      <section class="viewer" aria-label="3D preview">
+        <div class="canvas" id="preview"><p class="placeholder">Loading…</p></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Longer than your print bed? Print it in pieces: open the STL in Bambu Studio and split it with the built-in Cut tool.</p>
+      <p>Touching notches at the highest frets are normal and do not affect accuracy.</p>
+    </footer>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
