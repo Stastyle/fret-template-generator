@@ -3,6 +3,8 @@
 A static web page that generates a 3D-printable fret slotting template for any guitar
 scale length. Enter a scale length and a fret count, check the 3D preview, download the STL.
 
+**[Open the generator](https://stastyle.github.io/fret-template-generator/)**
+
 The template is the indexing part of the
 [Guitar Fret Slotting Miter Box](https://makerworld.com/en/models/3620916-guitar-fret-slotting-miter-box-fretboard-jig)
 by Stastyle. More at [zackytech.com](https://zackytech.com).
@@ -41,10 +43,10 @@ The geometry code is in `src/geometry/` and has no dependency on the page:
 ## Deploy
 
 The workflow in `.github/workflows/deploy.yml` tests, builds and publishes to GitHub
-Pages on every push to `main`. One-time setup:
+Pages on every push to `main`.
 
-1. Create a repository on GitHub and push `main`.
-2. In the repository, open Settings → Pages and set Source to "GitHub Actions".
+A fork needs one setting before its first deploy: in the repository, open
+Settings → Pages and set Source to "GitHub Actions".
 
 ## Credits
 
