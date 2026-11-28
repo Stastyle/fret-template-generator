@@ -1,7 +1,7 @@
 import type { ManifoldToplevel } from 'manifold-3d';
 import type { Font } from 'opentype.js';
 import type { TemplateParams } from '../inputs';
-import { THICKNESS, WIDTH, markedFrets, notchCenterX, templateLength } from './frets';
+import { HEAD, TAIL, THICKNESS, WIDTH, markedFrets, notchCenterX, templateLength } from './frets';
 import { buildOutline } from './outline';
 import type { Mesh } from './stl';
 import { textPolygons, type Polygon } from './text';
@@ -19,18 +19,37 @@ const FRET_NUMBER_HEIGHT = 6;
 const FRET_NUMBER_OFFSET = 10;
 
 /**
+ * Outlines of the centred label. It is 20 mm tall when it fits; on a short
+ * template it is scaled down so it stays clear of the 50 mm head (where the
+ * hanging hole is) and the 50 mm tail.
+ */
+export function labelPolygons(font: Font, label: string, lengthMm: number): Polygon[] {
+  const anchor = { centerX: lengthMm / 2, centerY: WIDTH / 2 };
+  const full = textPolygons(font, label, LABEL_HEIGHT, anchor);
+  let minX = Infinity;
+  let maxX = -Infinity;
+  for (const poly of full) {
+    for (const [x] of poly) {
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+    }
+  }
+  const room = lengthMm - HEAD - TAIL;
+  const width = maxX - minX;
+  if (full.length === 0 || width <= room) return full;
+  return textPolygons(font, label, (LABEL_HEIGHT * room) / width, anchor);
+}
+
+/**
  * Builds the template solid: the notched outline extruded to full thickness,
- * with the scale label and the fret numbers recessed into the top face.
+ * with the label and the fret numbers recessed into the top face.
  * Lies flat on Z = 0 with the text face up.
  */
 export function buildTemplate(wasm: ManifoldToplevel, font: Font, params: TemplateParams): TemplateResult {
   const { scaleMm, frets, label } = params;
   const lengthMm = templateLength(scaleMm, frets);
 
-  const text: Polygon[] = textPolygons(font, label, LABEL_HEIGHT, {
-    centerX: lengthMm / 2,
-    centerY: WIDTH / 2,
-  });
+  const text: Polygon[] = labelPolygons(font, label, lengthMm);
   for (const n of markedFrets(frets)) {
     text.push(
       ...textPolygons(font, String(n), FRET_NUMBER_HEIGHT, {

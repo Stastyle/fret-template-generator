@@ -75,6 +75,12 @@ Verified against the file: fret 1 centre at 91.21 (d = 36.21), fret 24 centre at
   centre and sits 10 mm in from the notch edge (10 mm from the edge to the bottom of the
   digits). Same reading direction as the scale label. Digit height 6 mm. *(height is my
   call)*
+- **Label text** (owner change, 2026-11-28): the label is the scale followed by the
+  fret count, e.g. `25.4" - 24 Frets` or `648 mm - 24 Frets`. If it is wider than the
+  body minus the 50 mm head and tail, it is scaled down to fit. *(shrink rule is my call)*
+- **Hanging hole** (owner change, 2026-11-28): a 10 mm diameter through hole in the
+  head, centre 30 mm from the head end and mid-width (Y = 40), so the template can be
+  hung in a workshop. *(mid-width is my call)*
 - If a fret number would collide with the scale label or with its neighbour, the fret
   number is still drawn; overlap of recesses is harmless. *(my call)*
 

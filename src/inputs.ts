@@ -5,7 +5,7 @@ export type Unit = 'in' | 'mm';
 export interface TemplateParams {
   scaleMm: number;
   frets: number;
-  /** Text engraved in the middle of the template, e.g. `25.4"` or `648 mm`. */
+  /** Text engraved in the middle of the template, e.g. `25.4" - 24 Frets`. */
   label: string;
 }
 
@@ -54,7 +54,7 @@ export function parseInputs(scaleText: string, unit: Unit, fretsText: string): P
   const shown = String(value);
   return {
     ok: true,
-    params: { scaleMm, frets, label: unit === 'in' ? `${shown}"` : `${shown} mm` },
+    params: { scaleMm, frets, label: `${shown}${unit === 'in' ? '"' : ' mm'} - ${frets} Frets` },
     fileName: `fret-template-${shown}${unit}-${frets}frets.stl`,
   };
 }

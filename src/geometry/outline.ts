@@ -1,5 +1,5 @@
 import type { CrossSection, ManifoldToplevel } from 'manifold-3d';
-import { NOTCH_WIDTH, WIDTH, notchCenterX, templateLength } from './frets';
+import { HOLE_DIAMETER, HOLE_OFFSET, NOTCH_WIDTH, WIDTH, notchCenterX, templateLength } from './frets';
 
 const CORNER_RADIUS = 5;
 const CORNER_SEGMENTS = 128;
@@ -10,7 +10,8 @@ const NOTCH_DEPTH = NOTCH_WIDTH / 2 - NOTCH_BOTTOM_HALF;
 
 /**
  * Plan-view outline of the template: a rounded rectangle with one trapezoid
- * notch per fret cut into the Y = 0 edge. Notches that overlap simply merge.
+ * notch per fret cut into the Y = 0 edge and a round hanging hole in the head.
+ * Notches that overlap simply merge.
  * The caller owns the returned cross-section and must delete it.
  */
 export function buildOutline(wasm: ManifoldToplevel, scaleMm: number, frets: number): CrossSection {
@@ -42,8 +43,11 @@ export function buildOutline(wasm: ManifoldToplevel, scaleMm: number, frets: num
     ]);
   }
   const notches = CrossSection.union(trapezoids);
-  const outline = body.subtract(notches);
+  const disc = CrossSection.circle(HOLE_DIAMETER / 2, CORNER_SEGMENTS);
+  const hole = disc.translate([HOLE_OFFSET, WIDTH / 2]);
+  const cuts = notches.add(hole);
+  const outline = body.subtract(cuts);
 
-  for (const o of [circle, ...corners, body, notches]) o.delete();
+  for (const o of [circle, ...corners, body, notches, disc, hole, cuts]) o.delete();
   return outline;
 }

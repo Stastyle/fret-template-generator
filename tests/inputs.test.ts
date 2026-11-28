@@ -5,7 +5,7 @@ describe('parseInputs', () => {
   it('accepts inches', () => {
     expect(parseInputs('25.4', 'in', '24')).toEqual({
       ok: true,
-      params: { scaleMm: 645.16, frets: 24, label: '25.4"' },
+      params: { scaleMm: 645.16, frets: 24, label: '25.4" - 24 Frets' },
       fileName: 'fret-template-25.4in-24frets.stl',
     });
   });
@@ -13,13 +13,13 @@ describe('parseInputs', () => {
     const r = parseInputs(' 648 ', 'mm', '22');
     expect(r).toMatchObject({
       ok: true,
-      params: { scaleMm: 648, frets: 22, label: '648 mm' },
+      params: { scaleMm: 648, frets: 22, label: '648 mm - 22 Frets' },
       fileName: 'fret-template-648mm-22frets.stl',
     });
   });
   it('reads a decimal comma', () => {
     const r = parseInputs('25,5', 'in', '24');
-    expect(r).toMatchObject({ ok: true, params: { label: '25.5"' } });
+    expect(r).toMatchObject({ ok: true, params: { label: '25.5" - 24 Frets' } });
     if (r.ok) expect(r.params.scaleMm).toBeCloseTo(647.7, 9);
   });
   it('accepts the range limits', () => {

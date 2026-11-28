@@ -17,7 +17,8 @@ Everything runs in the browser. There is no server.
 | Length | 50 mm head + notches + 50 mm tail (`d(last fret) + 110 mm`) |
 | Width × thickness | 80 × 5 mm, R5 corners |
 | Notch | 10 mm wide at the edge, 45° walls, 3.94 mm deep, one per fret including fret 0 |
-| Scale label | 20 mm digits, recessed 1 mm, centred |
+| Label | scale and fret count, e.g. `25.4" - 24 Frets`; 20 mm digits, recessed 1 mm, centred; shrinks on short templates to stay 50 mm clear of both ends |
+| Hanging hole | 10 mm through hole, centred 30 mm from the head end, mid-width |
 | Fret numbers | 6 mm digits, recessed 1 mm, 10 mm from the notch edge, at frets 1, 3, 5, 7, 9, 12, 15, 17, 19, 21, 24 |
 | Limits | scale 300–1000 mm, 12–36 frets |
 

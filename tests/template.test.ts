@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import Module, { type ManifoldToplevel } from 'manifold-3d';
-import { buildTemplate } from '../src/geometry/template';
+import { buildTemplate, labelPolygons } from '../src/geometry/template';
 import { loadFont } from './helpers/kernel';
 
 let wasm: ManifoldToplevel;
@@ -10,7 +10,14 @@ beforeAll(async () => {
   wasm.setup();
 });
 
-const ref = { scaleMm: 645.16, frets: 24, label: '25.4"' };
+const ref = { scaleMm: 645.16, frets: 24, label: '25.4" - 24 Frets' };
+
+function extent(polys: [number, number][][]) {
+  const pts = polys.flat();
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+}
 
 describe('buildTemplate', () => {
   it('builds the reference template', () => {
@@ -57,6 +64,21 @@ describe('buildTemplate', () => {
     const r = buildTemplate(wasm, font, { scaleMm, frets, label: `${scaleMm} mm` });
     expect(r.volumeMm3).toBeGreaterThan(0);
     expect(r.mesh.indices.length).toBeGreaterThan(0);
+  });
+  it('sets the label 20 mm tall and centred when there is room', () => {
+    const e = extent(labelPolygons(font, '25.4" - 24 Frets', 593.87));
+    // Digits are 20 mm; the quote mark and the "F" rise slightly above them.
+    expect(Math.abs(e.maxY - e.minY - 20)).toBeLessThan(1);
+    expect((e.minX + e.maxX) / 2).toBeCloseTo(593.87 / 2, 6);
+    expect((e.minY + e.maxY) / 2).toBeCloseTo(40, 6);
+  });
+  it('shrinks the label to stay 50 mm clear of both ends on a short template', () => {
+    const L = 260;
+    const e = extent(labelPolygons(font, '11.811" - 12 Frets', L));
+    expect(e.minX).toBeGreaterThanOrEqual(50 - 1e-6);
+    expect(e.maxX).toBeLessThanOrEqual(L - 50 + 1e-6);
+    expect(e.maxY - e.minY).toBeLessThan(20);
+    expect((e.minY + e.maxY) / 2).toBeCloseTo(40, 6);
   });
   it('is watertight', () => {
     // Every undirected edge is shared by exactly two triangles.
